@@ -1,18 +1,15 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
-import { MenuIcon, SearchIcon, TicketPlus, XIcon } from "lucide-react";
-import { useClerk, UserButton, useUser } from "@clerk/clerk-react";
+import { MenuIcon, SearchIcon, TicketPlus, XIcon, LogOut, User as UserIcon } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { user } = useUser();
-  const { openSignIn } = useClerk();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { user, logout, favoriteMovies } = useAppContext();
 
   const navigate = useNavigate();
-
-  const { favoriteMovies } = useAppContext();
 
   return (
     <div className="fixed top-0 left-0 z-50 w-full flex items-center justify-between px-6 md:px-16 lg:px-36 py-5">
@@ -31,47 +28,32 @@ const Navbar = () => {
         />
 
         <Link
-          onClick={() => {
-            scrollTo(0, 0);
-            setIsOpen(false);
-          }}
+          onClick={() => { window.scrollTo(0, 0); setIsOpen(false); }}
           to="/"
         >
           Home
         </Link>
         <Link
-          onClick={() => {
-            scrollTo(0, 0);
-            setIsOpen(false);
-          }}
+          onClick={() => { window.scrollTo(0, 0); setIsOpen(false); }}
           to="/movies"
         >
           Movies
         </Link>
         <Link
-          onClick={() => {
-            scrollTo(0, 0);
-            setIsOpen(false);
-          }}
+          onClick={() => { window.scrollTo(0, 0); setIsOpen(false); }}
           to="/"
         >
           Theaters
         </Link>
         <Link
-          onClick={() => {
-            scrollTo(0, 0);
-            setIsOpen(false);
-          }}
+          onClick={() => { window.scrollTo(0, 0); setIsOpen(false); }}
           to="/"
         >
           Releases
         </Link>
         {favoriteMovies.length > 0 && (
           <Link
-            onClick={() => {
-              scrollTo(0, 0);
-              setIsOpen(false);
-            }}
+            onClick={() => { window.scrollTo(0, 0); setIsOpen(false); }}
             to="/favorite"
           >
             Favorites
@@ -81,23 +63,43 @@ const Navbar = () => {
 
       <div className="flex items-center gap-8">
         <SearchIcon className="max-md:hidden w-6 h-6 cursor-pointer" />
+
         {!user ? (
           <button
-            onClick={openSignIn}
+            onClick={() => navigate("/login")}
             className="px-4 py-1 sm:px-7 sm:py-2 bg-primary hover:bg-primary-dull transition rounded-full font-medium cursor-pointer"
           >
             Login
           </button>
         ) : (
-          <UserButton>
-            <UserButton.MenuItems>
-              <UserButton.Action
-                label="My Bookings"
-                labelIcon={<TicketPlus width={15} />}
-                onClick={() => navigate("/my-bookings")}
-              />
-            </UserButton.MenuItems>
-          </UserButton>
+          <div className="relative">
+            <button
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              className="flex items-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 bg-white/10 hover:bg-white/20 border border-gray-300/20 rounded-full font-medium cursor-pointer transition"
+            >
+              <UserIcon className="w-4 h-4" />
+              <span className="max-sm:hidden">{user.name?.split(" ")[0]}</span>
+            </button>
+
+            {dropdownOpen && (
+              <div className="absolute right-0 mt-2 w-44 bg-gray-900 border border-gray-700 rounded-xl shadow-lg py-1 z-50">
+                <button
+                  onClick={() => { navigate("/my-bookings"); setDropdownOpen(false); }}
+                  className="flex items-center gap-2 w-full px-4 py-2 text-sm hover:bg-gray-800 transition"
+                >
+                  <TicketPlus className="w-4 h-4" />
+                  My Bookings
+                </button>
+                <button
+                  onClick={() => { logout(); setDropdownOpen(false); }}
+                  className="flex items-center gap-2 w-full px-4 py-2 text-sm hover:bg-gray-800 text-red-400 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         )}
       </div>
 

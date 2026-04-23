@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
-import { useAuth, useUser } from "@clerk/clerk-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -12,20 +11,56 @@ export const AppProvider = ({ children }) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [shows, setShows] = useState([]);
   const [favoriteMovies, setFavoriteMovies] = useState([]);
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
 
   const image_base_url = import.meta.env.VITE_TMDB_IMAGE_BASE_URL;
 
-  const { user } = useUser();
-  const { getToken } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Attach token to all axios requests automatically
+  useEffect(() => {
+    if (token) {
+      axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+    } else {
+      delete axios.defaults.headers.common["Authorization"];
+    }
+  }, [token]);
+
+  const getToken = async () => token;
+
+  const login = (userData, userToken) => {
+    setUser(userData);
+    setToken(userToken);
+    localStorage.setItem("token", userToken);
+  };
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    setIsAdmin(false);
+    setFavoriteMovies([]);
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
+
+  const fetchUserFromToken = async () => {
+    try {
+      const { data } = await axios.get("/api/auth/me");
+      if (data.success) {
+        setUser(data.user);
+      } else {
+        logout();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const fetchIsAdmin = async () => {
     try {
-      const { data } = await axios.get("/api/admin/is-admin", {
-        headers: { Authorization: `Bearer ${await getToken()}` },
-      });
-
+      const { data } = await axios.get("/api/admin/is-admin");
       setIsAdmin(data.isAdmin);
 
       if (!data.isAdmin && location.pathname.startsWith("/admin")) {
@@ -53,9 +88,7 @@ export const AppProvider = ({ children }) => {
 
   const fetchFavoriteMovies = async () => {
     try {
-      const { data } = await axios.get("/api/user/favorites", {
-        headers: { Authorization: `Bearer ${await getToken()}` },
-      });
+      const { data } = await axios.get("/api/user/favorites");
 
       if (data.success) {
         setFavoriteMovies(data.movies);
@@ -69,6 +102,9 @@ export const AppProvider = ({ children }) => {
 
   useEffect(() => {
     fetchShows();
+    if (token) {
+      fetchUserFromToken();
+    }
   }, []);
 
   useEffect(() => {
@@ -89,6 +125,9 @@ export const AppProvider = ({ children }) => {
     favoriteMovies,
     fetchFavoriteMovies,
     image_base_url,
+    login,
+    logout,
+    token,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

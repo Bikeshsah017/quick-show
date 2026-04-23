@@ -14,7 +14,7 @@ const DateSelect = ({ dateTime, id }) => {
       return toast("Please select a date");
     }
     navigate(`/movies/${id}/${selected}`);
-    scrollTo(0, 0);
+    window.scrollTo(0, 0);
   };
 
   return (

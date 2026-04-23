@@ -14,7 +14,8 @@ import AddShows from "./pages/admin/AddShows";
 import ListShows from "./pages/admin/ListShows";
 import ListBookings from "./pages/admin/ListBookings";
 import { useAppContext } from "./context/AppContext";
-import { SignIn } from "@clerk/clerk-react";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Loading from "./components/Loading";
 
 const App = () => {
@@ -34,6 +35,8 @@ const App = () => {
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path="/loading/:nextUrl" element={<Loading />} />
         <Route path="/favorite" element={<Favorite />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* Admin Routes */}
         <Route
@@ -43,7 +46,12 @@ const App = () => {
               <Layout />
             ) : (
               <div className="min-h-screen flex justify-center items-center">
-                <SignIn fallbackRedirectUrl={"/admin"} />
+                <div className="text-center text-white">
+                  <p className="text-lg mb-4">Please log in to access the admin panel.</p>
+                  <a href="/login" className="px-6 py-2 bg-primary rounded-full font-medium hover:bg-primary-dull transition">
+                    Go to Login
+                  </a>
+                </div>
               </div>
             )
           }

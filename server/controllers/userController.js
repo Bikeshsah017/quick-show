@@ -1,13 +1,13 @@
-import { clerkClient } from "@clerk/express";
+import User from "../models/User.js";
 import Booking from "../models/Booking.js";
 import Movie from "../models/Movie.js";
 
 // API Controller Function to Get User Bookings
 export const getUserBookings = async (req, res) => {
   try {
-    const user = req.auth().userId;
+    const userId = req.user._id;
 
-    const bookings = await Booking.find({ user })
+    const bookings = await Booking.find({ user: userId })
       .populate({
         path: "show",
         populate: { path: "movie" },
@@ -21,29 +21,25 @@ export const getUserBookings = async (req, res) => {
   }
 };
 
-// API Controller Function to Update Favorite Movie in Clerk User Metadata
+// API Controller Function to Update Favorite Movie in User Document
 export const updateFavorite = async (req, res) => {
   try {
     const { movieId } = req.body;
-    const userId = req.auth().userId;
+    const userId = req.user._id;
 
-    const user = await clerkClient.users.getUser(userId);
+    const user = await User.findById(userId);
 
-    if (!user.privateMetadata.favorites) {
-      user.privateMetadata.favorites = [];
+    if (!user.favorites) {
+      user.favorites = [];
     }
 
-    if (!user.privateMetadata.favorites.includes(movieId)) {
-      user.privateMetadata.favorites.push(movieId);
+    if (!user.favorites.includes(movieId)) {
+      user.favorites.push(movieId);
     } else {
-      user.privateMetadata.favorites = user.privateMetadata.favorites.filter(
-        (item) => item !== movieId
-      );
+      user.favorites = user.favorites.filter((item) => item !== movieId);
     }
 
-    await clerkClient.users.updateUserMetadata(userId, {
-      privateMetadata: user.privateMetadata,
-    });
+    await user.save();
 
     res.json({ success: true, message: "Favorite movies updated" });
   } catch (error) {
@@ -52,11 +48,11 @@ export const updateFavorite = async (req, res) => {
   }
 };
 
-// API Controller Function to Get Favorite Movies from Clerk User Metadata
+// API Controller Function to Get Favorite Movies from User Document
 export const getFavorites = async (req, res) => {
   try {
-    const user = await clerkClient.users.getUser(req.auth().userId);
-    const favorites = user.privateMetadata.favorites;
+    const user = await User.findById(req.user._id);
+    const favorites = user.favorites || [];
 
     // Getting movies from database
     const movies = await Movie.find({ _id: { $in: favorites } });

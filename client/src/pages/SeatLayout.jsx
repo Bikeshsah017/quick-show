@@ -93,10 +93,17 @@ const SeatLayout = () => {
 
   const bookTickets = async () => {
     try {
-      if (!user) return toast.error("Please login to proceed");
+      if (!user) {
+        toast.error("Please login to proceed");
+        return;
+      }
 
-      if (!selectedTime || !selectedSeats.length)
-        return toast.error("Please select a time and seats");
+      if (!selectedTime || !selectedSeats.length) {
+        toast.error("Please select a time and seats");
+        return;
+      }
+
+      toast.loading("Processing your booking...");
 
       const { data } = await axios.post(
         "/api/booking/create",
@@ -104,13 +111,22 @@ const SeatLayout = () => {
         { headers: { Authorization: `Bearer ${await getToken()}` } }
       );
 
+      console.log("Booking response:", data);
+
       if (data.success) {
-        window.location.href = data.url;
+        toast.dismiss();
+        toast.success("Booking confirmed!");
+        setTimeout(() => {
+          window.location.href = data.url;
+        }, 500);
       } else {
-        toast.error(data.message);
+        toast.dismiss();
+        toast.error(data.message || "Booking failed");
       }
     } catch (error) {
-      toast.error(error.message);
+      console.error("Booking error:", error);
+      toast.dismiss();
+      toast.error(error.response?.data?.message || error.message || "Something went wrong");
     }
   };
 
@@ -169,7 +185,7 @@ const SeatLayout = () => {
           onClick={bookTickets}
           className="flex items-center gap-1 mt-20 px-10 py-3 text-sm bg-primary hover:bg-primary-dull transition rounded-full font-medium cursor-pointer active:scale-95"
         >
-          Proceed to Checkout
+          Confirm Booking
           <ArrowRightIcon strokeWidth={3} className="w-4 h-4" />
         </button>
       </div>

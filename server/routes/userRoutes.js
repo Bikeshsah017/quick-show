@@ -5,10 +5,12 @@ import {
   updateFavorite,
 } from "../controllers/userController.js";
 
+import { protect } from "../middleware/auth.js";
+
 const userRouter = express.Router();
 
-userRouter.get("/bookings", getUserBookings);
-userRouter.post("/update-favorite", updateFavorite);
-userRouter.get("/favorites", getFavorites);
+userRouter.get("/bookings", protect, getUserBookings);
+userRouter.post("/update-favorite", protect, updateFavorite);
+userRouter.get("/favorites", protect, getFavorites);
 
 export default userRouter;

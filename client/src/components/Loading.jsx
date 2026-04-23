@@ -7,15 +7,17 @@ const Loading = () => {
 
   useEffect(() => {
     if (nextUrl) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         navigate("/" + nextUrl);
-      }, 8000);
+      }, 1500);
+      return () => clearTimeout(timer);
     }
-  }, []);
+  }, [nextUrl, navigate]);
 
   return (
-    <div className="flex justify-center items-center h-[80vh]">
-      <div className="animate-spin rounded-full h-14 w-14 border-2 border-t-primary"></div>
+    <div className="flex flex-col justify-center items-center h-[80vh]">
+      <div className="animate-spin rounded-full h-14 w-14 border-2 border-t-primary mb-4"></div>
+      <p className="text-gray-400 text-sm">Processing your booking...</p>
     </div>
   );
 };
